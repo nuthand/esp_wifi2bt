@@ -1,0 +1,58 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A serial log helps most: connect the ESP32 by USB, open a serial monitor at 115200 baud,
+        reproduce the problem and copy what the unit prints. Remove passwords if any show up.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: The Firmware entity, or the first line the unit prints at boot.
+      placeholder: 0.6.0-beta.3
+    validations:
+      required: true
+  - type: input
+    id: integration
+    attributes:
+      label: Integration version and Home Assistant version
+      placeholder: 0.6.0-beta.3 on Home Assistant 2026.12.1
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: ESP32 board
+      description: Board or module name, and the PSRAM line from the boot log.
+      placeholder: ESP32-WROVER-B dev board, PSRAM yes, size 4192107
+  - type: input
+    id: speaker
+    attributes:
+      label: Speaker, receiver or headphones
+      placeholder: Brand and model
+  - type: textarea
+    id: network
+    attributes:
+      label: Network
+      description: Anything special? A separate VLAN or firewall, a mesh or several access points, the WiFi brand.
+  - type: textarea
+    id: log
+    attributes:
+      label: Serial log
+      render: text
+  - type: textarea
+    id: ha_log
+    attributes:
+      label: Home Assistant log
+      description: Settings → System → Logs, lines that mention esp_wifi2bt.
+      render: text

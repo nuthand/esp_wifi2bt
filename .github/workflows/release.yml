@@ -1,0 +1,120 @@
+name: Release
+
+# Push a tag v<version> (for example v0.6.0-beta.2). FW_VERSION in firmware/src/config.h and "version" in
+# custom_components/esp_wifi2bt/manifest.json must both be <version>.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Install tools
+        run: pip install platformio "esptool>=5,<6"
+
+      - name: Check the versions against the tag
+        id: version
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          grep -q "#define FW_VERSION *\"$V\"" firmware/src/config.h || { echo "::error::FW_VERSION in config.h is not $V"; exit 1; }
+          M=$(python -c "import json; print(json.load(open('custom_components/esp_wifi2bt/manifest.json'))['version'])")
+          [ "$M" = "$V" ] || { echo "::error::manifest.json version is $M, not $V"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Host tests
+        run: sh firmware/test/run.sh
+
+      - name: Build
+        run: pio run -d firmware
+
+      - name: Collect the images
+        run: |
+          V="${{ steps.version.outputs.version }}"
+          B=firmware/.pio/build/esp32
+          mkdir -p dist
+          # the update image: what Home Assistant installs
+          cp "$B/firmware.bin" "dist/esp_wifi2bt-$V.bin"
+          (cd dist && sha256sum "esp_wifi2bt-$V.bin" > "esp_wifi2bt-$V.bin.sha256")
+          # one image with everything, for flashing by hand at offset 0; it also wipes the settings (they lie in between)
+          BOOTAPP=$(find ~/.platformio/packages/framework-arduinoespressif32 -name boot_app0.bin | head -n 1)
+          python -m esptool --chip esp32 merge-bin -o "dist/esp_wifi2bt-full-$V.bin" \
+            --flash-mode dio --flash-freq 40m --flash-size 4MB \
+            0x1000 "$B/bootloader.bin" 0x8000 "$B/partitions.bin" 0xe000 "$BOOTAPP" 0x10000 "$B/firmware.bin"
+          # the web flasher gets the four parts apart, so it leaves the settings (NVS, 0x9000) alone
+          mkdir -p site
+          cp "$B/bootloader.bin" "$B/partitions.bin" "$B/firmware.bin" site/
+          cp "$BOOTAPP" site/boot_app0.bin
+          ls -l dist site
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          V="${{ steps.version.outputs.version }}"
+          awk -v v="## $V" '$0==v {on=1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $V." > notes.md
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.version.outputs.version }}
+          body_path: notes.md
+          # not marked as a pre-release: Home Assistant only offers the "latest" release as an update
+          prerelease: false
+          files: |
+            dist/esp_wifi2bt-${{ steps.version.outputs.version }}.bin
+            dist/esp_wifi2bt-${{ steps.version.outputs.version }}.bin.sha256
+            dist/esp_wifi2bt-full-${{ steps.version.outputs.version }}.bin
+
+      - name: Web flasher site
+        run: |
+          V="${{ steps.version.outputs.version }}"
+          cp flasher/index.html site/
+          cat > site/manifest.json <<JSON
+          {
+            "name": "ESP Bluetooth Audio Streamer",
+            "version": "$V",
+            "new_install_prompt_erase": true,
+            "builds": [
+              { "chipFamily": "ESP32", "parts": [
+                { "path": "bootloader.bin", "offset": 4096 },
+                { "path": "partitions.bin", "offset": 32768 },
+                { "path": "boot_app0.bin", "offset": 57344 },
+                { "path": "firmware.bin", "offset": 65536 }
+              ] }
+            ]
+          }
+          JSON
+          sed -i "s/__VERSION__/$V/" site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

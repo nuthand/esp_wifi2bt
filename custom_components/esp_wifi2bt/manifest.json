@@ -1,0 +1,24 @@
+{
+  "domain": "esp_wifi2bt",
+  "name": "ESP Bluetooth Audio Streamer",
+  "after_dependencies": [
+    "logbook"
+  ],
+  "codeowners": [
+    "@nuthand"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "mqtt",
+    "network"
+  ],
+  "documentation": "https://github.com/nuthand/esp_wifi2bt",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/nuthand/esp_wifi2bt/issues",
+  "mqtt": [
+    "esp_wifi2bt/+/version"
+  ],
+  "requirements": [],
+  "version": "0.6.0-beta.3"
+}

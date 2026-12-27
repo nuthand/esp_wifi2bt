@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and troubleshooting
+    url: https://github.com/nuthand/esp_wifi2bt#troubleshooting
+    about: Most setup problems (firewall ports, pairing mode, 2.4 GHz WiFi) are covered in the README.

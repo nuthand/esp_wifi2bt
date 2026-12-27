@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    name: Firmware build and host tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Host tests
+        run: sh firmware/test/run.sh
+      - name: Build
+        run: pio run -d firmware
+      - name: Size
+        run: ls -l firmware/.pio/build/esp32/firmware.bin
+
+  integration:
+    name: Integration tests (Home Assistant ${{ matrix.ha }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ha: "2025.1", python: "3.12", requirements: requirements_test.txt }
+          - { ha: "2026.10", python: "3.14", requirements: requirements_test_current.txt }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: ${{ matrix.requirements }}
+      - run: pip install -r ${{ matrix.requirements }}
+      - run: pytest -q
+
+  hassfest:
+    name: Home Assistant manifest check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS check
+    runs-on: ubuntu-latest
+    # HACS can only check public repositories: this job is skipped while the repository is private
+    if: ${{ !github.event.repository.private }}
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration

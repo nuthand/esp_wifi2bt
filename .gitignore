@@ -1,0 +1,18 @@
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+.pio/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+# Local secrets, never commit
+secrets.h
+*.secret
+.ruff_cache/

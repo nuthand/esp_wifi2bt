@@ -1,0 +1,69 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "ESP Bluetooth Audio Streamer",
+        "description": "Units are normally found by themselves. Add one by hand if it uses another MQTT prefix: enter its base topic, the prefix plus the device id (see the serial log: \"MQTT base ...\").",
+        "data": {
+          "base_topic": "MQTT base topic"
+        },
+        "data_description": {
+          "base_topic": "For example esp_wifi2bt/esp-wifi2bt-a1b2c3"
+        }
+      },
+      "confirm": {
+        "title": "Set up {name}?",
+        "description": "Found an ESP Bluetooth Audio Streamer unit on MQTT: {name}, firmware {firmware}."
+      }
+    },
+    "error": {
+      "invalid_topic": "That is not a unit's base topic. It ends with esp-wifi2bt- and six hexadecimal digits."
+    },
+    "abort": {
+      "already_configured": "This unit is already set up.",
+      "invalid_topic": "The message did not come from an ESP Bluetooth Audio Streamer unit.",
+      "mqtt_unavailable": "The MQTT integration is not available. Set it up first.",
+      "base_topic_updated": "The unit was already set up. It now uses the new MQTT base topic."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ESP Bluetooth Audio Streamer",
+        "menu_options": {
+          "settings": "Speaker buttons",
+          "updates": "Firmware updates",
+          "forget": "Forget the stored speaker"
+        }
+      },
+      "settings": {
+        "title": "Speaker buttons",
+        "description": "Buttons on the speaker or headphones (next, previous, play, pause, stop) act on this player. Use Music Assistant's own player, not the Audio link player of this integration. Leave it empty to ignore the buttons.",
+        "data": {
+          "ma_player": "Music Assistant player"
+        }
+      },
+      "forget": {
+        "title": "Forget the stored speaker?",
+        "description": "The unit disconnects from its speaker, forgets it and restarts. It then waits to be paired again with the \"Pair new speaker\" button."
+      },
+      "updates": {
+        "title": "Firmware updates",
+        "description": "For an update Home Assistant offers the firmware image to the unit over plain HTTP on this port of the Home Assistant host. If a firewall sits between the unit and Home Assistant, allow TCP on this port from the unit to Home Assistant. 0 picks a free port each time (only without a firewall).",
+        "data": {
+          "update_port": "Port"
+        }
+      }
+    },
+    "abort": {
+      "forget_sent": "The command was sent. The unit restarts and has no speaker until you pair one."
+    }
+  },
+  "issues": {
+    "protocol_mismatch": {
+      "title": "{device}: firmware and integration do not match",
+      "description": "The unit runs firmware {firmware}, which speaks protocol {protocol}. This integration understands protocol {supported}. Update the older one of the two (the integration through the Marketplace, the firmware with its Firmware entity), then this message disappears."
+    }
+  }
+}

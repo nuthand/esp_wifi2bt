@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP Bluetooth Audio Streamer: install the firmware</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  /* Brand colours: ink #10181c, signal-ink #00715f; dark theme: ink #e9efed, signal #2ccaae. */
+  :root { --ink: #10181c; --muted: #51605e; --line: #d7dfde; --surface: #ffffff; --accent: #00715f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e9efed; --muted: #a8b6b4; --line: #2c3837; --surface: #121918; --accent: #2ccaae; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 15px/24px Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 24px; }
+  h1 { font-size: 32px; line-height: 38px; margin: 0 0 8px; }
+  h2 { font-size: 22px; line-height: 28px; margin: 32px 0 8px; }
+  .version { color: var(--muted); margin: 0 0 24px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin: 24px 0; }
+  ol { padding-left: 20px; }
+  li { margin: 4px 0; }
+  code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+         border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  a { color: var(--accent); }
+  .note { color: var(--muted); font-size: 13px; line-height: 20px; }
+  esp-web-install-button button { font: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ESP Bluetooth Audio Streamer</h1>
+  <p class="version">Install the firmware on an ESP32 · version __VERSION__</p>
+
+  <div class="card">
+    <ol>
+      <li>Use Chrome or Edge on a computer (not a phone).</li>
+      <li>Connect the ESP32 with a USB cable that carries data.</li>
+      <li>Press <b>Connect</b> and pick the serial port of the ESP32.</li>
+      <li>For a new board, allow the flasher to erase the device. For a board that already runs this firmware, you can
+        keep the settings by not erasing.</li>
+    </ol>
+    <esp-web-install-button manifest="manifest.json">
+      <span slot="unsupported">This browser cannot flash devices. Use Chrome or Edge on a computer.</span>
+      <span slot="not-allowed">Open this page over https to flash a device.</span>
+    </esp-web-install-button>
+  </div>
+
+  <h2>No serial port shows up</h2>
+  <p>Install the USB driver for your board: most use a CP210x or a CH340 chip. If the port shows up but connecting
+    fails, hold the <b>BOOT</b> button on the board while you press Connect.</p>
+
+  <h2>After flashing</h2>
+  <p>The ESP32 opens its own WiFi network <code>esp-wifi2bt-…</code>. Join it, and the setup page opens. The rest of
+    the installation is in the <a href="https://github.com/nuthand/esp_wifi2bt#2-set-up-wifi-and-mqtt">README</a>.</p>
+
+  <p class="note">This page uses <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.
+    Needs an original ESP32 with PSRAM (WROVER class). Bluetooth® is a registered trademark of the Bluetooth SIG, Inc.;
+    ESP32 is a trademark of Espressif Systems. This project is not affiliated with either.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Home Assistant test framework, pinned to the Home Assistant release the integration is tested with
+pytest-homeassistant-custom-component==0.13.205
+# pycares 4.9 and newer leave a background thread behind that the Home Assistant test framework reports as an error
+pycares<4.9

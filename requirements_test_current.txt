@@ -1,0 +1,4 @@
+# The same tests on a current Home Assistant (needs Python 3.14). Raise both versions together from time to time.
+pytest-homeassistant-custom-component==0.13.375
+# the framework needs the version that Home Assistant's bluetooth integration pins
+habluetooth==7.1.2
