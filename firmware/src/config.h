@@ -9,7 +9,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 
-#define FW_VERSION        "0.6.0-beta.3"
+#define FW_VERSION        "0.6.0"
 
 // Test switch, only for the rollback test (see "Testing a rollback" in the README). 1 = this build never connects to MQTT, so when it
 // is installed as an update it fails its trial and the unit goes back to the previous firmware after 5 minutes.

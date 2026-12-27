@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0
+
+The first official release. It works the same as 0.6.0-beta.3.
+
+- Plays music from Music Assistant on any Bluetooth speaker, receiver or pair of headphones, through an ESP32 with PSRAM.
+- Installation from the browser with the web flasher, then a setup page for WiFi, MQTT and the device name.
+- Pairing, volume, speaker choice and status in Home Assistant, without YAML. Up to 6 speakers are remembered.
+- Buttons on the speaker or headphones can control Music Assistant.
+- Firmware updates from Home Assistant, with an automatic return to the previous version when a new one does not work.
+
+Known problem: once, the Bluetooth connection was lost and only came back after a restart of the ESP32. See Troubleshooting in the README.
+
 ## 0.6.0-beta.3
 
 - The last song in the queue plays to its end. The last 3 seconds or so used to be cut off.

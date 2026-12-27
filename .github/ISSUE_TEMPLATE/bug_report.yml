@@ -19,14 +19,14 @@ body:
     attributes:
       label: Firmware version
       description: The Firmware entity, or the first line the unit prints at boot.
-      placeholder: 0.6.0-beta.3
+      placeholder: 0.6.0
     validations:
       required: true
   - type: input
     id: integration
     attributes:
       label: Integration version and Home Assistant version
-      placeholder: 0.6.0-beta.3 on Home Assistant 2026.12.1
+      placeholder: 0.6.0 on Home Assistant 2026.12.1
     validations:
       required: true
   - type: input
